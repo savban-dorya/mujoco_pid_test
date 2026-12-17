@@ -5,25 +5,28 @@
   <default>
     <default class="wheel">
       <geom type="cylinder" size="0.5 0.25" euler="90 0 0" rgba="0.1 0.1 0.1 1"
-            mass="5" contype="0" conaffinity="0"/>
+            mass="5"/>
       <joint type="hinge" axis="0 1 0"/>
     </default>
   </default>
 
   <asset>
     <texture name="grid" type="2d" builtin="checker" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" width="512" height="512"/>
-    <material name="grid" texture="grid" texrepeat="8 8" reflectance="0.1"/>
+    <material name="grid" texture="grid" texrepeat="32 32" reflectance="0.1"/>
   </asset>
 
   <worldbody>
     <light pos="0 0 3" dir="0 0 -1" directional="true"/>
     <geom name="floor" type="plane" size="200 200 0.1" material="grid"/>
 
-    <!-- Chassis: box bottom at wheel-centre height (z = 0.08), so wheels just touch the floor -->
     <body name="chassis" pos="0 0 1">
-      <!-- size = half-extents: 0.6 m long, 0.4 m wide, 0.1 m tall -->
-      <geom name="chassis" type="box" size="3 2 0.5" rgba="0.8 0.3 0.2 1" mass="50"
-            contype="0" conaffinity="0"/>
+      <freejoint name="cart_joint"/>
+      <geom name="chassis" type="box" size="3 2 0.5" rgba="0.8 0.3 0.2 1" mass="50"/>
+      
+      <body name="pendulum_base" pos="0 0 3.5">
+        <geom name="pendulum_box_base" type="box" size="1 1 3" rgba="0.8 0.3 0.2 1" mass="50"/>
+        <geom name="pendulum_attach_base" type="cylinder" size="1 0.5" rgba="0 0 0 1" mass="50" pos="0 1.5 2" euler="90 0 0"/>
+      </body>
 
       <body name="wheel_fl" pos="2 2.3 -0.5" childclass="wheel">
         <joint name="wheel_fl"/>
@@ -44,10 +47,8 @@
     </body>
   </worldbody>
 
-  <!-- Rear-wheel drive: torque (N·m) on each rear axle.
-       The rolling constraints carry it to the chassis: 1 N·m ≈ 12.5 N of push per wheel. -->
   <actuator>
-    <motor name="drive_rl" joint="wheel_rl" gear="1" ctrlrange="-2 2" ctrllimited="true"/>
-    <motor name="drive_rr" joint="wheel_rr" gear="1" ctrlrange="-2 2" ctrllimited="true"/>
+    <motor name="drive_rl" joint="wheel_rl" gear="1" ctrlrange="-70 70" ctrllimited="true"/>
+    <motor name="drive_rr" joint="wheel_rr" gear="1" ctrlrange="-70 70" ctrllimited="true"/>
   </actuator>
 </mujoco>
